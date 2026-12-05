@@ -3,6 +3,16 @@ skinparam dpi 150
 skinparam classAttributeIconSize 0
 hide empty members
 
+' Candidate classes are Library, Member, Item, Book, DVD, ReferenceItem,
+' Librarian, and Hold. The catalogue is a collection owned by Library.
+' Title and catalogue number are Item attributes. Member number and late fee
+' are Member attributes. Loan period and loan status belong to borrowable items.
+'
+' Member logs in, borrows items, and requests holds. Library maintains the
+' catalogue and stores holds. Librarian adds items and waives members' fees.
+' Item shares title and catalogue number, and User shares the name of both roles.
+' Borrowable defines the lending operations supported by Book and DVD.
+
 interface Borrowable {
   + getLoanPeriodDays() : int
   + isOnLoan() : boolean
@@ -18,7 +28,7 @@ abstract class Item {
 }
 
 class Book {
-  - loanPeriodDays : int
+  - {static} loanPeriodDays : int = 21 {readOnly}
   - onLoan : boolean
   + getLoanPeriodDays() : int
   + isOnLoan() : boolean
@@ -27,7 +37,7 @@ class Book {
 }
 
 class DVD {
-  - loanPeriodDays : int
+  - {static} loanPeriodDays : int = 7 {readOnly}
   - onLoan : boolean
   + getLoanPeriodDays() : int
   + isOnLoan() : boolean
@@ -77,6 +87,13 @@ class Library {
   + findItem(catalogueNumber : String) : Item
   + placeHold(member : Member, item : Borrowable) : Hold
 }
+
+note right of Library
+  addItem requires a catalogue number
+  that is unique in the catalogue.
+  placeHold requires item.isOnLoan()
+  to be true.
+end note
 
 Item <|-- Book
 Item <|-- DVD
